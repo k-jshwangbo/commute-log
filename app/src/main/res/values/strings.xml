@@ -54,4 +54,15 @@
     <string name="place_picker_confirm">이 위치로 등록</string>
     <string name="place_picker_my_location">현재 위치로 이동</string>
     <string name="place_picker_hint">지도를 움직여 핀을 주차 위치에 맞추세요. 원은 도착으로 인식하는 반경 50m입니다.</string>
+
+    <string name="channel_prompt_name">기록 여부 확인</string>
+    <string name="channel_prompt_desc">차량이 연결되면 출퇴근을 기록할지 묻습니다.</string>
+    <string name="channel_recording_name">기록 중</string>
+    <string name="channel_recording_desc">출퇴근을 기록하는 동안 표시됩니다.</string>
+    <string name="prompt_title">출/퇴근을 기록하시겠습니까?</string>
+    <string name="prompt_text">%1$s 연결됨</string>
+    <string name="prompt_yes">예</string>
+    <string name="prompt_no">아니오</string>
+    <string name="recording_title">출퇴근 기록 중</string>
+    <string name="recording_stop">기록 종료</string>
 </resources>
