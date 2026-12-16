@@ -13,4 +13,45 @@
     <string name="trip_to_work">출근</string>
     <string name="trip_to_home">퇴근</string>
     <string name="trip_unknown">미분류</string>
+
+    <string name="action_next">다음</string>
+    <string name="action_back">이전</string>
+    <string name="action_done">완료</string>
+    <string name="action_allow">허용</string>
+    <string name="action_refresh">새로고침</string>
+    <string name="action_open_app_settings">앱 설정 열기</string>
+    <string name="navigate_up">뒤로</string>
+
+    <string name="onboarding_title">시작하기 (%1$d/%2$d)</string>
+    <string name="onboarding_permissions_heading">권한 허용</string>
+    <string name="onboarding_permissions_body">차량 연결을 감지하고 경로를 기록하려면 아래 권한이 필요합니다.</string>
+    <string name="onboarding_permissions_denied_hint">허용 버튼을 눌러도 창이 뜨지 않으면 앱 설정에서 직접 허용해 주세요.</string>
+    <string name="onboarding_car_heading">차량 선택</string>
+    <string name="onboarding_car_body">출퇴근에 사용하는 차량의 블루투스 기기를 선택하세요. 이 기기가 연결되면 기록 여부를 묻습니다.</string>
+    <string name="onboarding_places_heading">집과 회사 등록</string>
+    <string name="onboarding_places_body">등록한 위치 50m 이내에 들어오면 도착으로 기록합니다. 실제 주차하는 위치로 지정하면 가장 정확합니다.</string>
+
+    <string name="permission_granted">허용됨</string>
+    <string name="permission_recommended">권장</string>
+    <string name="permission_bluetooth_title">근처 기기 (블루투스)</string>
+    <string name="permission_bluetooth_desc">차량 블루투스 연결을 감지합니다.</string>
+    <string name="permission_notification_title">알림</string>
+    <string name="permission_notification_desc">차량 연결 시 기록 여부를 묻는 알림을 보냅니다.</string>
+    <string name="permission_location_title">정확한 위치</string>
+    <string name="permission_location_desc">이동 경로를 기록하고 도착을 판정합니다.</string>
+    <string name="permission_background_location_title">위치 항상 허용</string>
+    <string name="permission_background_location_desc">앱을 열지 않은 상태에서도 기록이 끊기지 않도록 합니다. 위치 권한 설정에서 \"항상 허용\"을 선택하세요.</string>
+
+    <string name="car_picker_title">차량 선택</string>
+    <string name="car_picker_empty">페어링된 기기가 없습니다. 블루투스를 켜고 차량과 페어링한 뒤 새로고침하세요.</string>
+    <string name="car_picker_no_permission">근처 기기 권한이 없어 기기 목록을 볼 수 없습니다.</string>
+
+    <string name="place_home">집</string>
+    <string name="place_work">회사</string>
+    <string name="place_unset">등록되지 않음</string>
+    <string name="place_coordinates">%1$.5f, %2$.5f</string>
+    <string name="place_picker_title">%1$s 위치 지정</string>
+    <string name="place_picker_confirm">이 위치로 등록</string>
+    <string name="place_picker_my_location">현재 위치로 이동</string>
+    <string name="place_picker_hint">지도를 움직여 핀을 주차 위치에 맞추세요. 원은 도착으로 인식하는 반경 50m입니다.</string>
 </resources>
