@@ -29,8 +29,23 @@ class ArrivalDetector(places: List<PlaceEntity>) {
         return arrived
     }
 
+    /**
+     * 차량 블루투스가 끊긴 시점의 판정. 지하 주차장처럼 [ARRIVAL_RADIUS_METERS] 안에 닿기 전에
+     * GPS가 끊기는 곳을 위해, 마지막 좌표가 [PARKING_RADIUS_METERS] 안이면 도착으로 본다.
+     *
+     * @param lastPoint 마지막으로 얻은 정확한 좌표
+     */
+    fun onCarDisconnected(lastPoint: GeoPoint): PlaceType? =
+        places
+            .filterKeys { it in armed }
+            .mapValues { lastPoint.distanceTo(it.value) }
+            .filterValues { it <= PARKING_RADIUS_METERS }
+            .minByOrNull { it.value }
+            ?.key
+
     companion object {
         const val ARRIVAL_RADIUS_METERS = 50.0
+        const val PARKING_RADIUS_METERS = 150.0
         const val ARM_RADIUS_METERS = 200.0
     }
 }

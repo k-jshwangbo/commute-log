@@ -61,6 +61,7 @@ class TripRecordingService : Service() {
     private sealed interface Event {
         data class Start(val connectedAt: Long) : Event
         data class Fix(val location: Location) : Event
+        data class CarDisconnected(val at: Long) : Event
         data class End(val status: TripStatus) : Event
     }
 
@@ -97,6 +98,7 @@ class TripRecordingService : Service() {
             if (!address.equals(carAddress, ignoreCase = true)) return
             disconnectJob?.cancel()
             if (intent.action == BluetoothDevice.ACTION_ACL_DISCONNECTED) {
+                events.trySend(Event.CarDisconnected(System.currentTimeMillis()))
                 disconnectJob = scope.launch {
                     delay(DISCONNECT_GRACE_MS)
                     events.send(Event.End(TripStatus.INCOMPLETE))
@@ -115,6 +117,7 @@ class TripRecordingService : Service() {
                 when (event) {
                     is Event.Start -> onStart(event.connectedAt)
                     is Event.Fix -> onFix(event.location)
+                    is Event.CarDisconnected -> onCarDisconnected(event.at)
                     is Event.End -> finish(event.status, arrivedAt = null)
                 }
             }
@@ -240,9 +243,23 @@ class TripRecordingService : Service() {
         )
         tripRepository.updateTrip(current)
 
-        val arrivedAt = arrivalDetector.onLocation(point) ?: return
-        trip = current.copy(type = TripClassifier.onArrival(arrivedAt, origin))
-        finish(TripStatus.COMPLETED, arrivedAt = location.time)
+        val place = arrivalDetector.onLocation(point) ?: return
+        complete(place, arrivedAt = location.time)
+    }
+
+    /**
+     * 시동을 끈 시점. GPS가 닿지 않는 주차장에 들어온 경우를 위해, 마지막 좌표가 등록 장소
+     * 근처면 지금을 도착 시각으로 삼아 완료한다. 아니면 재연결을 기다리는 타이머에 맡긴다.
+     */
+    private suspend fun onCarDisconnected(at: Long) {
+        if (trip == null) return
+        val place = lastPoint?.let(arrivalDetector::onCarDisconnected) ?: return
+        complete(place, arrivedAt = at)
+    }
+
+    private suspend fun complete(place: PlaceType, arrivedAt: Long) {
+        trip = trip?.copy(type = TripClassifier.onArrival(place, origin))
+        finish(TripStatus.COMPLETED, arrivedAt)
     }
 
     /** 기록을 끝내고 서비스를 내린다. 이미 끝났으면 아무 것도 하지 않는다. */

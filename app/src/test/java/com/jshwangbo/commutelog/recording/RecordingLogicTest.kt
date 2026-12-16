@@ -79,6 +79,30 @@ class ArrivalDetectorTest {
     }
 
     @Test
+    fun `car disconnecting within 150m of an armed place arrives`() {
+        val detector = ArrivalDetector(PLACES)
+        detector.onLocation(northOf(HOME, 10.0))
+        assertNull(detector.onLocation(northOf(WORK, -120.0)))
+        assertEquals(PlaceType.WORK, detector.onCarDisconnected(northOf(WORK, -120.0)))
+    }
+
+    @Test
+    fun `car disconnecting farther than 150m does not arrive`() {
+        val detector = ArrivalDetector(PLACES)
+        detector.onLocation(northOf(HOME, 10.0))
+        detector.onLocation(northOf(WORK, -160.0))
+        assertNull(detector.onCarDisconnected(northOf(WORK, -160.0)))
+    }
+
+    @Test
+    fun `car disconnecting at the origin does not arrive`() {
+        val detector = ArrivalDetector(PLACES)
+        detector.onLocation(northOf(HOME, 10.0))
+        detector.onLocation(northOf(HOME, 120.0))
+        assertNull(detector.onCarDisconnected(northOf(HOME, 120.0)))
+    }
+
+    @Test
     fun `no registered places never arrives`() {
         assertNull(ArrivalDetector(emptyList()).onLocation(northOf(HOME, 0.0)))
     }
