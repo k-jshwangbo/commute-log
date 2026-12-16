@@ -75,6 +75,46 @@ NAVER_MAP_KEY_ID=발급받은_Key_ID
 
 단위 테스트는 알림 조건, 거리 계산, 도착 판정, 출퇴근 구분, 통계 계산을 대상으로 합니다.
 
+## 릴리스
+
+`v`로 시작하는 태그를 push하면 GitHub Actions가 서명된 APK를 빌드해 [Releases](../../releases)에 올립니다.
+
+### 최초 1회: 키스토어와 Secrets 준비
+
+서명 키스토어를 만듭니다. 이 파일과 비밀번호를 잃어버리면 기존 설치 위에 업데이트할 수 없으므로 안전한 곳에 보관하세요. 저장소에는 커밋하지 않습니다.
+
+```bash
+keytool -genkeypair -v -keystore release.jks -alias commute-log -keyalg RSA -keysize 2048 -validity 10000
+```
+
+키스토어를 Base64 문자열로 바꿉니다.
+
+```bash
+base64 -w 0 release.jks
+```
+
+저장소의 **Settings → Secrets and variables → Actions**에서 아래 값을 등록합니다.
+
+| Secret | 값 |
+|---|---|
+| `NAVER_MAP_KEY_ID` | NCP에서 발급받은 Key ID |
+| `KEYSTORE_BASE64` | 위에서 만든 Base64 문자열 |
+| `KEYSTORE_PASSWORD` | 키스토어 비밀번호 |
+| `KEY_ALIAS` | 키 별칭 (위 예시에서는 `commute-log`) |
+| `KEY_PASSWORD` | 키 비밀번호 |
+
+### 릴리스하기
+
+```bash
+git tag v0.1.0
+```
+
+```bash
+git push origin v0.1.0
+```
+
+태그 이름에서 `v`를 뺀 값이 앱 버전 이름이 됩니다.
+
 ## 처음 사용하기
 
 앱을 처음 실행하면 세 단계를 거칩니다.

@@ -12,6 +12,12 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use(::load)
 }
 
+// 로컬에서는 local.properties, CI에서는 환경 변수로 값을 넘긴다.
+fun config(name: String): String? =
+    System.getenv(name)?.takeIf { it.isNotBlank() } ?: localProperties.getProperty(name)
+
+val keystoreFile = config("KEYSTORE_FILE")
+
 android {
     namespace = "com.jshwangbo.commutelog"
     compileSdk {
@@ -22,17 +28,33 @@ android {
         applicationId = "com.jshwangbo.commutelog"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = config("VERSION_CODE")?.toInt() ?: 1
+        versionName = config("VERSION_NAME") ?: "0.1.0"
 
         // local.properties: NAVER_MAP_KEY_ID=<NCP Key ID>
-        manifestPlaceholders["naverMapKeyId"] =
-            localProperties.getProperty("NAVER_MAP_KEY_ID", "")
+        manifestPlaceholders["naverMapKeyId"] = config("NAVER_MAP_KEY_ID").orEmpty()
+    }
+
+    signingConfigs {
+        // 키스토어 정보가 주어졌을 때만 릴리스 서명을 구성한다.
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = config("KEYSTORE_PASSWORD")
+                keyAlias = config("KEY_ALIAS")
+                keyPassword = config("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+            // 실제 기기용 ABI만 담아 APK 크기를 줄인다.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
         }
     }
 
