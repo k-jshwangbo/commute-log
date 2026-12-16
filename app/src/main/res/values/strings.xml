@@ -64,5 +64,13 @@
     <string name="prompt_yes">예</string>
     <string name="prompt_no">아니오</string>
     <string name="recording_title">출퇴근 기록 중</string>
+    <string name="recording_title_typed">%1$s 기록 중</string>
+    <string name="channel_result_name">기록 결과</string>
+    <string name="channel_result_desc">기록이 끝나면 결과를 알려줍니다.</string>
+    <string name="result_completed_title">%1$s 기록 완료</string>
+    <string name="result_completed_title_unknown">기록 완료</string>
+    <string name="result_summary">%1$d분 · %2$.1fkm</string>
+    <string name="result_incomplete_title">기록이 종료되었습니다</string>
+    <string name="result_incomplete_text">도착을 확인하지 못해 미완료로 저장했습니다.</string>
     <string name="recording_stop">기록 종료</string>
 </resources>

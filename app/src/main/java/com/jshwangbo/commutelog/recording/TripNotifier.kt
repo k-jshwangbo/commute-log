@@ -13,6 +13,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.jshwangbo.commutelog.MainActivity
 import com.jshwangbo.commutelog.R
+import com.jshwangbo.commutelog.data.db.TripEntity
+import com.jshwangbo.commutelog.data.db.TripStatus
+import com.jshwangbo.commutelog.data.db.TripType
 import com.jshwangbo.commutelog.hasPermission
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -35,7 +38,12 @@ class TripNotifier @Inject constructor(
             context.getString(R.string.channel_recording_name),
             NotificationManager.IMPORTANCE_LOW,
         ).apply { description = context.getString(R.string.channel_recording_desc) }
-        manager.createNotificationChannels(listOf(prompt, recording))
+        val result = NotificationChannel(
+            CHANNEL_RESULT,
+            context.getString(R.string.channel_result_name),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply { description = context.getString(R.string.channel_result_desc) }
+        manager.createNotificationChannels(listOf(prompt, recording, result))
     }
 
     /**
@@ -80,7 +88,10 @@ class TripNotifier @Inject constructor(
     fun cancelPrompt() = manager.cancel(ID_PROMPT)
 
     /** 기록 중 상시 알림. 포그라운드 서비스에 붙인다. */
-    fun buildRecording(startedAt: Long): Notification {
+    fun buildRecording(startedAt: Long, type: TripType = TripType.UNKNOWN): Notification {
+        val title = typeLabel(type)
+            ?.let { context.getString(R.string.recording_title_typed, it) }
+            ?: context.getString(R.string.recording_title)
         val stop = PendingIntent.getService(
             context,
             REQUEST_STOP,
@@ -89,7 +100,7 @@ class TripNotifier @Inject constructor(
         )
         return NotificationCompat.Builder(context, CHANNEL_RECORDING)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.recording_title))
+            .setContentTitle(title)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
@@ -99,6 +110,51 @@ class TripNotifier @Inject constructor(
             .setContentIntent(openAppIntent())
             .addAction(0, context.getString(R.string.recording_stop), stop)
             .build()
+    }
+
+    /** 추정 유형이 정해지는 등 기록 중 알림의 내용이 바뀐 경우. */
+    @SuppressLint("MissingPermission")
+    fun updateRecording(startedAt: Long, type: TripType) {
+        if (canNotify()) manager.notify(ID_RECORDING, buildRecording(startedAt, type))
+    }
+
+    /** 기록이 끝난 뒤의 결과 알림. 완료 또는 미완료만 알린다. */
+    @SuppressLint("MissingPermission")
+    fun showResult(trip: TripEntity) {
+        if (!canNotify()) return
+        val builder = NotificationCompat.Builder(context, CHANNEL_RESULT)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentIntent(openAppIntent())
+            .setAutoCancel(true)
+        when (trip.status) {
+            TripStatus.COMPLETED -> {
+                val minutes = ((trip.arrivedAt ?: trip.startedAt) - trip.startedAt) / 60_000
+                builder
+                    .setContentTitle(
+                        typeLabel(trip.type)
+                            ?.let { context.getString(R.string.result_completed_title, it) }
+                            ?: context.getString(R.string.result_completed_title_unknown),
+                    )
+                    .setContentText(
+                        context.getString(
+                            R.string.result_summary,
+                            minutes,
+                            trip.distanceMeters / 1000,
+                        ),
+                    )
+            }
+            TripStatus.INCOMPLETE -> builder
+                .setContentTitle(context.getString(R.string.result_incomplete_title))
+                .setContentText(context.getString(R.string.result_incomplete_text))
+            else -> return
+        }
+        manager.notify(ID_RESULT, builder.build())
+    }
+
+    private fun typeLabel(type: TripType): String? = when (type) {
+        TripType.TO_WORK -> context.getString(R.string.trip_to_work)
+        TripType.TO_HOME -> context.getString(R.string.trip_to_home)
+        TripType.UNKNOWN -> null
     }
 
     private fun canNotify(): Boolean {
@@ -118,9 +174,11 @@ class TripNotifier @Inject constructor(
     companion object {
         const val ID_RECORDING = 1
         private const val ID_PROMPT = 2
+        private const val ID_RESULT = 3
 
         private const val CHANNEL_PROMPT = "trip_prompt"
         private const val CHANNEL_RECORDING = "trip_recording"
+        private const val CHANNEL_RESULT = "trip_result"
 
         private const val REQUEST_OPEN = 0
         private const val REQUEST_YES = 1

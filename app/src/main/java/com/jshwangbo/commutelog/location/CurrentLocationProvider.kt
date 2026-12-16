@@ -10,7 +10,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
-data class GeoPoint(val latitude: Double, val longitude: Double)
 
 class CurrentLocationProvider @Inject constructor(
     @ApplicationContext private val context: Context,
