@@ -40,6 +40,8 @@ import com.jshwangbo.commutelog.ui.place.PlacePickerViewModel
 import com.jshwangbo.commutelog.ui.home.HomeScreen
 import com.jshwangbo.commutelog.ui.settings.SettingsScreen
 import com.jshwangbo.commutelog.ui.stats.StatsScreen
+import com.jshwangbo.commutelog.ui.trips.TripDetailScreen
+import com.jshwangbo.commutelog.ui.trips.TripDetailViewModel
 import com.jshwangbo.commutelog.ui.trips.TripsScreen
 
 private enum class TopLevelDestination(
@@ -56,6 +58,7 @@ private enum class TopLevelDestination(
 private const val ROUTE_ONBOARDING = "onboarding"
 private const val ROUTE_CAR_PICKER = "car-picker"
 private const val ROUTE_PLACE_PICKER = "place-picker"
+private const val ROUTE_TRIP = "trip"
 
 @Composable
 fun CommuteLogNavHost(viewModel: MainViewModel = hiltViewModel()) {
@@ -114,7 +117,19 @@ fun CommuteLogNavHost(viewModel: MainViewModel = hiltViewModel()) {
                 )
             }
             composable(TopLevelDestination.HOME.route) { TopLevel { HomeScreen() } }
-            composable(TopLevelDestination.TRIPS.route) { TopLevel { TripsScreen() } }
+            composable(TopLevelDestination.TRIPS.route) {
+                TopLevel {
+                    TripsScreen(onOpenTrip = { navController.navigate("$ROUTE_TRIP/$it") })
+                }
+            }
+            composable(
+                route = "$ROUTE_TRIP/{${TripDetailViewModel.ARG_TRIP_ID}}",
+                arguments = listOf(
+                    navArgument(TripDetailViewModel.ARG_TRIP_ID) { type = NavType.LongType },
+                ),
+            ) {
+                TripDetailScreen(onBack = { navController.popBackStack() })
+            }
             composable(TopLevelDestination.STATS.route) { TopLevel { StatsScreen() } }
             composable(TopLevelDestination.SETTINGS.route) {
                 TopLevel {
