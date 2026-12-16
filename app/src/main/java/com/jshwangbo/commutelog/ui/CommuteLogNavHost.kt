@@ -116,7 +116,11 @@ fun CommuteLogNavHost(viewModel: MainViewModel = hiltViewModel()) {
                     },
                 )
             }
-            composable(TopLevelDestination.HOME.route) { TopLevel { HomeScreen() } }
+            composable(TopLevelDestination.HOME.route) {
+                TopLevel {
+                    HomeScreen(onOpenTrip = { navController.navigate("$ROUTE_TRIP/$it") })
+                }
+            }
             composable(TopLevelDestination.TRIPS.route) {
                 TopLevel {
                     TripsScreen(onOpenTrip = { navController.navigate("$ROUTE_TRIP/$it") })

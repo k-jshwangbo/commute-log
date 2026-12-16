@@ -73,8 +73,9 @@ fun TripsScreen(onOpenTrip: (Long) -> Unit, viewModel: TripsViewModel = hiltView
     }
 }
 
+/** 기록 한 줄. 기록 탭과 홈의 최근 기록에서 함께 쓴다. */
 @Composable
-private fun TripRow(trip: TripEntity, onClick: () -> Unit) {
+fun TripRow(trip: TripEntity, onClick: () -> Unit) {
     val arrivedAt = trip.arrivedAt
     ListItem(
         headlineContent = { Text(stringResource(trip.type.labelRes())) },

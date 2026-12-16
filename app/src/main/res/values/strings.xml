@@ -93,4 +93,18 @@
     <string name="detail_delete_title">이 기록을 삭제할까요?</string>
     <string name="detail_delete_body">경로 데이터도 함께 삭제되며 되돌릴 수 없습니다.</string>
     <string name="action_cancel">취소</string>
+
+    <string name="home_recording_distance">이동 거리 %1$s</string>
+    <string name="home_start_manually">지금 기록 시작</string>
+    <string name="home_this_week">이번 주 평균</string>
+    <string name="home_recent">최근 기록</string>
+    <string name="home_waiting_gps">GPS 신호를 기다리는 중…</string>
+    <string name="stats_average">평균</string>
+    <string name="stats_shortest">최단</string>
+    <string name="stats_longest">최장</string>
+    <string name="stats_count">완료된 기록 %1$d건 기준</string>
+    <string name="stats_by_weekday">요일별 평균 소요 시간</string>
+    <string name="stats_by_departure">출발 시각대별 평균 소요 시간</string>
+    <string name="stats_hour_bucket">%1$d시대</string>
+    <string name="stats_bucket_count">%1$d건</string>
 </resources>

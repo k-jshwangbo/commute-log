@@ -21,15 +21,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -38,7 +35,6 @@ import com.jshwangbo.commutelog.R
 import com.jshwangbo.commutelog.data.db.TripEntity
 import com.jshwangbo.commutelog.data.db.TripStatus
 import com.jshwangbo.commutelog.data.db.TripType
-import com.jshwangbo.commutelog.location.GeoPoint
 import com.jshwangbo.commutelog.ui.durationMillis
 import com.jshwangbo.commutelog.ui.formatDate
 import com.jshwangbo.commutelog.ui.formatDistance
@@ -46,16 +42,6 @@ import com.jshwangbo.commutelog.ui.formatDuration
 import com.jshwangbo.commutelog.ui.formatTime
 import com.jshwangbo.commutelog.ui.labelRes
 import com.jshwangbo.commutelog.ui.toLocalDate
-import com.naver.maps.geometry.LatLng
-import com.naver.maps.geometry.LatLngBounds
-import com.naver.maps.map.CameraUpdate
-import com.naver.maps.map.compose.ExperimentalNaverMapApi
-import com.naver.maps.map.compose.MapUiSettings
-import com.naver.maps.map.compose.Marker
-import com.naver.maps.map.compose.MarkerState
-import com.naver.maps.map.compose.NaverMap
-import com.naver.maps.map.compose.PathOverlay
-import com.naver.maps.map.compose.rememberCameraPositionState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,52 +113,6 @@ fun TripDetailScreen(onBack: () -> Unit, viewModel: TripDetailViewModel = hiltVi
                     Text(stringResource(R.string.action_cancel))
                 }
             },
-        )
-    }
-}
-
-@OptIn(ExperimentalNaverMapApi::class)
-@Composable
-private fun RouteMap(points: List<GeoPoint>) {
-    val coords = remember(points) { points.map { LatLng(it.latitude, it.longitude) } }
-    val cameraPositionState = rememberCameraPositionState()
-    var mapLoaded by remember { mutableStateOf(false) }
-    val paddingPx = with(LocalDensity.current) { 48.dp.roundToPx() }
-
-    // 지도가 준비된 뒤에야 카메라를 옮길 수 있다.
-    LaunchedEffect(mapLoaded, coords) {
-        if (!mapLoaded) return@LaunchedEffect
-        cameraPositionState.move(
-            if (coords.size == 1) {
-                CameraUpdate.scrollTo(coords.first())
-            } else {
-                CameraUpdate.fitBounds(LatLngBounds.from(coords), paddingPx)
-            },
-        )
-    }
-
-    NaverMap(
-        modifier = Modifier.fillMaxSize(),
-        cameraPositionState = cameraPositionState,
-        uiSettings = MapUiSettings(isTiltGesturesEnabled = false),
-        onMapLoaded = { mapLoaded = true },
-    ) {
-        // 경로선은 좌표가 2개 이상이어야 그릴 수 있다.
-        if (coords.size >= 2) {
-            PathOverlay(
-                coords = coords,
-                width = 6.dp,
-                color = MaterialTheme.colorScheme.primary,
-                outlineWidth = 1.dp,
-            )
-            Marker(
-                state = remember(coords) { MarkerState(position = coords.last()) },
-                captionText = stringResource(R.string.detail_arrival),
-            )
-        }
-        Marker(
-            state = remember(coords) { MarkerState(position = coords.first()) },
-            captionText = stringResource(R.string.detail_departure),
         )
     }
 }
